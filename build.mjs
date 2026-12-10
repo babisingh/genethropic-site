@@ -1,6 +1,8 @@
 // Builds the site into dist/: copies the home page and assets, fills the
 // archive ticker with real records, and turns every file in posts/ into a
 // b.logs entry (.md is written text, .html is a saved Claude artifact).
+// An artifact marked "layout: page" becomes a page of its own inside the
+// site's frame, so nothing in it is squeezed or restyled.
 import { readFileSync, writeFileSync, mkdirSync, rmSync, cpSync, readdirSync, existsSync } from 'node:fs';
 import { marked } from 'marked';
 import { createHash } from 'node:crypto';
@@ -52,6 +54,25 @@ ${archive.items.map((r) => `          <li><a class="tick" href="${ARCHIVE}/seque
     </div>`;
 }
 
+// The details at the top of an entry: one "name: value" per line.
+const fields = (text) => {
+  const meta = {};
+  for (const line of text.split(/\r?\n/)) {
+    const i = line.indexOf(':');
+    if (i > 0) meta[line.slice(0, i).trim().toLowerCase()] = line.slice(i + 1).trim();
+  }
+  return meta;
+};
+
+// Artifacts name their colours as light-dark(day, night), which older browsers
+// drop entirely. Give them plain day colours, with the night set for dark screens.
+const plainColours = (html) => html.replace(/:root\s*\{([^{}]*light-dark\([^{}]*)\}/, (rule, body) => {
+  const pair = /light-dark\(\s*([^(),]+?)\s*,\s*([^(),]+?)\s*\)/g;
+  if (body.replace(pair, '').includes('light-dark(')) return rule;
+  const night = body.split(';').filter((d) => d.includes('light-dark(')).map((d) => d.replace(pair, '$2')).join(';');
+  return `:root{${body.replace(pair, '$1')}}@media (prefers-color-scheme:dark){:root{${night}}}`;
+});
+
 // ---- b.logs entries. File names look like 2026-11-26-my-title.md or .html.
 function readPost(file) {
   const raw = readFileSync(`${POSTS}/${file}`, 'utf8');
@@ -60,16 +81,22 @@ function readPost(file) {
   const slug = (dated ? dated[2] : base).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   if (file.endsWith('.html')) {
     if (!dated) throw new Error(`${POSTS}/${file}: start the file name with a date, like 2026-11-26-my-title.html`);
-    const t = raw.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
-    const title = (t && t[1].trim()) || dated[2].replace(/-/g, ' ');
-    return { slug, date: dated[1], title, summary: '', artifact: raw };
+    // A comment at the very top can carry the same details as a written entry, plus "layout: page".
+    const top = raw.match(/^\s*<!--\s*\r?\n([\s\S]*?)\r?\n\s*-->\s*/);
+    const meta = top ? fields(top[1]) : {};
+    const artifact = plainColours(top ? raw.slice(top[0].length) : raw);
+    const t = artifact.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
+    const words = artifact.replace(/<(script|style)[\s\S]*?<\/\1>|<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length;
+    return {
+      slug, date: meta.date || dated[1], title: meta.title || (t && t[1].trim()) || dated[2].replace(/-/g, ' '),
+      summary: meta.summary || '', short: meta.short || '', label: meta.label || '',
+      image: meta.image ? `/${BLOG}/${meta.image}` : '',
+      minutes: Math.max(1, Math.round(words / 220)),
+      artifact, fullPage: meta.layout === 'page',
+    };
   }
   const m = raw.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/);
-  const meta = {};
-  if (m) for (const line of m[1].split(/\r?\n/)) {
-    const i = line.indexOf(':');
-    if (i > 0) meta[line.slice(0, i).trim().toLowerCase()] = line.slice(i + 1).trim();
-  }
+  const meta = m ? fields(m[1]) : {};
   const date = meta.date || (dated && dated[1]);
   if (!meta.title || !/^\d{4}-\d{2}-\d{2}$/.test(date || '')) throw new Error(`${POSTS}/${file} needs a title and a date like 2026-11-26`);
   const html = marked.parse(m ? m[2] : raw)
@@ -135,13 +162,15 @@ ${footer}
 const tag = (p) => (p.label ? `<span class="tag">${esc(p.label)}</span>` : '');
 const feedLink = `<link rel="alternate" type="application/rss+xml" title="b.logs · Genethropic" href="/${BLOG}/feed.xml">\n`;
 
+const entryLinks = (current) => posts.map((p) => `        <li><a href="/${BLOG}/${p.slug}/"${p === current ? ' aria-current="page"' : ''}><time datetime="${p.date}">${niceDate(p.date)}</time><span class="mini">${esc(p.short || p.title)}</span> ${tag(p)}</a></li>`).join('\n');
+
 const menu = (current) => `<aside class="blog-menu">
     <a class="note" href="/${BLOG}/">b.logs</a>
     <p>${esc(intro)}</p>
     ${posts.length ? `<details open>
       <summary>All entries (${posts.length})</summary>
       <ol>
-${posts.map((p) => `        <li><a href="/${BLOG}/${p.slug}/"${p === current ? ' aria-current="page"' : ''}><time datetime="${p.date}">${niceDate(p.date)}</time><span class="mini">${esc(p.short || p.title)}</span> ${tag(p)}</a></li>`).join('\n')}
+${entryLinks(current)}
       </ol>
     </details>
     <a class="feed-link" href="/${BLOG}/feed.xml">Follow by RSS</a>` : ''}
@@ -180,20 +209,69 @@ const entry = (p) => `<article class="blog-main">
     ${postEnd(p)}
   </article>`;
 
-const blogPage = (p) => page({
-  title: p ? `${p.title} · b.logs · Genethropic` : 'b.logs · Genethropic',
-  description: (p && (p.summary || p.title)) || intro,
-  // What a shared link shows: the title, the summary and the entry's picture.
-  head: feedLink + (p ? `<meta property="og:type" content="article">
+// What a shared link shows: the title, the summary and the entry's picture.
+const social = (p) => `<meta property="og:type" content="article">
 <meta property="og:title" content="${esc(p.title)}">
 <meta property="og:description" content="${esc(p.summary || intro)}">
 <meta property="og:url" content="${SITE}/${BLOG}/${p.slug}/">
-${p.image ? `<meta property="og:image" content="${SITE}${p.image}">\n<meta name="twitter:card" content="summary_large_image">\n` : ''}` : ''),
+${p.image ? `<meta property="og:image" content="${SITE}${p.image}">\n<meta name="twitter:card" content="summary_large_image">\n` : ''}`;
+
+const blogPage = (p) => page({
+  title: p ? `${p.title} · b.logs · Genethropic` : 'b.logs · Genethropic',
+  description: (p && (p.summary || p.title)) || intro,
+  head: feedLink + (p ? social(p) : ''),
   body: `<section class="wrap blog">
   ${menu(p)}
   ${p ? entry(p) : '<div class="blog-main"><h1>Nothing logged yet</h1><p class="empty" style="margin-top:28px">The first entries are on their way.</p></div>'}
 </section>${p && p.html && p.html.includes('class="zoom"') ? '\n' + zoomScript : ''}`,
 });
+
+// ---- A full-page entry: the saved artifact exactly as it is, with the site's frame around it.
+// The frame's markup gets class names of its own (gx-…) and no header/nav/footer tags,
+// so the frame's styles and the entry's styles never meet.
+const framed = (html) => html
+  .replace(/<(\/?)(header|nav|footer)\b/g, (m, end, name) => (end ? '</div' : `<div${name === 'nav' ? ' role="navigation"' : ''}`))
+  .replace(/class="([^"]+)"/g, (m, names) => `class="${names.split(/\s+/).map((n) => `gx-${n}`).join(' ')}"`);
+const siteTokens = readFileSync('styles.css', 'utf8').match(/:root\s*\{([\s\S]*?)\}/)[1].replace(/\s+/g, ' ').trim();
+const frameCss = `.gx { ${siteTokens} }\n${readFileSync('page-frame.css', 'utf8')}`;
+
+const fullPage = (p) => {
+  const head = `<meta name="description" content="${esc(p.summary || p.title)}">
+<meta name="theme-color" content="#dce6f0">
+<link rel="canonical" href="${SITE}/${BLOG}/${p.slug}/">
+${icon}
+${fonts}
+${feedLink}${social(p)}<style>
+${frameCss}</style>
+`;
+  const above = `<div class="gx gx-top">
+${framed(header)}
+<div class="gx-wrap gx-bar">
+  <a class="gx-note" href="/${BLOG}/">b.logs</a>
+  <div class="gx-post-meta"><time datetime="${p.date}">${niceDate(p.date)}</time><span>by ${AUTHOR}</span><span>${p.minutes} min read</span>${framed(tag(p))}</div>
+  <details class="gx-entries">
+    <summary>All entries (${posts.length})</summary>
+    <ol>
+${framed(entryLinks(p))}
+    </ol>
+  </details>
+</div>
+</div>`;
+  const below = `<div class="gx gx-end">
+<div class="gx-wrap">
+    ${framed(postEnd(p))}
+</div>
+${framed(footer)}
+</div>`;
+  const doc = p.artifact
+    .replace(/<meta name="claude:[^>]*>\s*/g, '')
+    .replace(/<title[^>]*>[\s\S]*?<\/title>/i, () => `<title>${esc(p.title)} · b.logs · Genethropic</title>`)
+    .replace(/<\/head>/i, () => `${head}</head>`)
+    .replace(/<body[^>]*>/i, (open) => `${open}\n${above}\n`);
+  const close = doc.toLowerCase().lastIndexOf('</body>');
+  return `${doc.slice(0, close)}${below}\n${doc.slice(close)}`;
+};
+const render = (p) => (p && p.fullPage ? fullPage(p) : blogPage(p));
 
 rmSync(OUT, { recursive: true, force: true });
 mkdirSync(`${OUT}/${BLOG}`, { recursive: true });
@@ -225,11 +303,11 @@ writeFileSync(`${OUT}/404.html`, page({
 }));
 
 // b.logs opens on the newest entry; every entry also has its own address.
-writeFileSync(`${OUT}/${BLOG}/index.html`, blogPage(posts[0]));
+writeFileSync(`${OUT}/${BLOG}/index.html`, render(posts[0]));
 for (const p of posts) {
   mkdirSync(`${OUT}/${BLOG}/${p.slug}`, { recursive: true });
-  writeFileSync(`${OUT}/${BLOG}/${p.slug}/index.html`, blogPage(p));
-  if (p.artifact) writeFileSync(`${OUT}/${BLOG}/${p.slug}/artifact.html`, p.artifact);
+  writeFileSync(`${OUT}/${BLOG}/${p.slug}/index.html`, render(p));
+  if (p.artifact && !p.fullPage) writeFileSync(`${OUT}/${BLOG}/${p.slug}/artifact.html`, p.artifact);
 }
 
 // A feed, so b.logs can be followed in a feed reader.

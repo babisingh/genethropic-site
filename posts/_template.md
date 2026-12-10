@@ -28,4 +28,20 @@ To post a Claude artifact instead of written text, save the artifact as an
 HTML file and put it in this folder with a dated name, for example
 `2026-12-01-codon-usage-explorer.html`. Its page title becomes the headline.
 
+An artifact can carry the same details as a written entry. Put them in a
+comment at the very top of the HTML file:
+
+    <!--
+    title: The full headline
+    short: A shorter title for the menu
+    label: study
+    summary: One sentence for the home page and for shared links.
+    image: images/my-figure.png
+    layout: page
+    -->
+
+`layout: page` publishes the artifact as a full page of its own, exactly as it
+looks in Claude, with the site's header above it. Without that line the
+artifact is shown in a frame next to the b.logs menu.
+
 Files whose name starts with an underscore, like this one, are never published.
