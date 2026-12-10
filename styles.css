@@ -307,6 +307,10 @@ h1, h2, h3, p { margin: 0; }
 .blog-menu li a[aria-current] { border-left-color: var(--violet); color: var(--violet); background: var(--paper); }
 .blog-main h1 { max-width: 720px; font-family: var(--display); font-weight: 700; font-size: clamp(28px, 3.4vw, 42px); line-height: 1.06; letter-spacing: -0.03em; text-wrap: balance; }
 .blog-main .empty { padding: 28px; background: var(--paper); border-radius: 12px; }
+/* An entry is written on a white sheet; the page around it stays powder blue. */
+article.blog-main { background: #ffffff; border-radius: 14px; padding: 36px 35px 40px; }
+@media (max-width: 860px) { article.blog-main { padding: 28px 28px 32px; } }
+@media (max-width: 600px) { article.blog-main { margin-inline: -20px; border-radius: 0; padding: 24px 20px 28px; } }
 .post-meta { display: flex; flex-wrap: wrap; gap: 4px 20px; align-items: baseline; font-family: var(--pixel); font-weight: 500; font-size: 17px; color: var(--olive); margin-top: 14px; }
 .post-meta a { font-family: var(--body); font-weight: 700; font-size: 15px; }
 .post-frame { display: block; width: 100%; height: 86vh; min-height: 520px; margin-top: 28px; border: 2px solid var(--ink); border-radius: 12px; background: #ffffff; }
