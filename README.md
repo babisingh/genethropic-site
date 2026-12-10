@@ -17,9 +17,7 @@ Entries are files in the `posts` folder. The file name starts with the date:
   format. Pictures go in `posts/images`.
 - **A Claude artifact** is an `.html` file. Save the artifact as HTML, name it
   with a date (`2026-12-01-codon-usage-explorer.html`) and upload it. The
-  artifact's page title becomes the headline. A comment at the top of the file
-  can add a summary, a label and `layout: page`, which publishes the artifact
-  as a full page of its own; `posts/_template.md` shows the format.
+  artifact's page title becomes the headline.
 
 The newest entry opens first, and the menu on the left lists every entry.
 A file whose name starts with `_` is never published. To remove an entry,
