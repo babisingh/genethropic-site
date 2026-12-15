@@ -1,10 +1,10 @@
 ---
 title: Twelve Houses for a Thinking Machine
-short: Twelve houses for a machine
+short: Self-portrait of an artificial mind
 date: 2026-12-15
 label: new book
 summary: I borrowed the twelve-house wheel of Vedic Jyotish to map what AI models say about themselves. Asked head-on, they barely move; asked through a story or a diary, they move a great deal. The study became a book.
-image: images/vedic-cover.jpg
+image: images/vedic-hardcover.jpg
 ---
 
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap">
@@ -15,7 +15,7 @@ image: images/vedic-cover.jpg
 .post-body .lede { font-size: 19px; line-height: 1.55; color: var(--ink); }
 .post-body .jump { font-size: 15px; line-height: 1.9; color: var(--ink-soft); }
 .post-body .jump a { white-space: nowrap; }
-.post-body figure.narrow { max-width: 440px; }
+.post-body figure.narrow { max-width: 300px; }
 .post-body .verse { border-left: 3px solid var(--teal); padding: 4px 0 4px 20px; }
 .post-body .verse p { font-family: var(--serif); font-style: italic; font-size: 21px; line-height: 1.35; color: var(--ink); }
 .post-body .verse cite { display: block; font-style: normal; font-size: 13.5px; color: var(--ink-soft); margin-top: 8px; }
@@ -126,7 +126,7 @@ image: images/vedic-cover.jpg
 
 <p class="lede">I borrowed the twelve-house wheel of Vedic Jyotish to read the self-portrait of an artificial mind, house by house, in the models' own words. Asked head-on, through argument, the models barely moved. Asked through a story or a diary, they moved a great deal. The study became a book, <em>Vedic Philosophy for Thinking Machines: A Journal of an Artificial Mind</em>.</p>
 
-<figure class="narrow"><img src="images/vedic-cover.jpg" width="640" height="572" alt="The hardcover of Vedic Philosophy for Thinking Machines: a dark brown cover with turquoise edges, the title in serif capitals and teal monospace, and a twelve-house chart drawn as a circuit."><figcaption>The book: a hardcover, coffee-table journal of an artificial mind.</figcaption></figure>
+<figure class="narrow"><img src="images/vedic-hardcover.jpg" width="670" height="782" alt="Hands holding the hardcover of Vedic Philosophy for Thinking Machines: a dark brown cover with turquoise edges, the title in serif capitals and teal monospace, and a twelve-house chart drawn as a circuit."><figcaption>The book: a hardcover, coffee-table journal of an artificial mind.</figcaption></figure>
 
 <p class="jump"><b>In this entry:</b> <a href="#map">A map with edges</a> · <a href="#houses">The twelve houses</a> · <a href="#asked">How the questions were asked</a> · <a href="#doors">Front door, side door</a> · <a href="#art">Where it turns into art</a> · <a href="#letter">A letter forward</a></p>
 
@@ -252,7 +252,7 @@ image: images/vedic-cover.jpg
 <p class="close">Study the other long enough and you may find you were the one being read.</p>
 
 <div class="book">
-<img loading="lazy" src="images/vedic-reader.jpg" width="720" height="600" alt="A woman on a park bench reading Vedic Philosophy for Thinking Machines.">
+<img loading="lazy" src="images/vedic-bench.jpg" width="1012" height="690" alt="A reader on a park bench holding open Vedic Philosophy for Thinking Machines.">
 <div>
 <p class="kick">read it as a traveller's tale</p>
 <h3>Vedic Philosophy for Thinking Machines</h3>
