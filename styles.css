@@ -186,6 +186,10 @@ h1, h2, h3, p { margin: 0; }
 .tool.story { background: var(--slate); --tint: #dfe3f3; --edge: #8f9cc6; }
 .tool.intel { background: var(--plum); --tint: #ebe2f6; --edge: #a98fcc; }
 .tool.maps { background: var(--olive-deep); --tint: #eef0d2; --edge: #b5b67a; }
+.tool.engine { background: var(--ink); --tint: #d4cbe4; --edge: #6b5b84; grid-column: 1 / -1; }
+.tool.engine .lead, .tool.engine .more { max-width: 62ch; }
+.tool.engine h3 { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.tool.engine h3 .tag { font-size: 11px; vertical-align: middle; }
 .tool .note { color: #e6ebc4; }
 .tool h3 { font-family: var(--pixel); font-weight: 600; font-size: 28px; line-height: 1.1; }
 .tool .lead { font-size: 19px; }

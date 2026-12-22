@@ -288,6 +288,7 @@ Genethropic is a small community of researchers and AI engineers across Barcelon
 - [Gene-Story](${toolLink('Gene-Story')}): read the human genome like a book, one chromosome per chapter. It covers all 62,700 human genes, including pseudogenes and lncRNAs.
 - [Gene-Intel](${toolLink('Gene-Intel')}): ask in plain language to find a gene's functional twin in a very different species. It compares how genes are built and which genes sit next to them, across 15 species and five kingdoms of life.
 - [Gene-Maps](${toolLink('Gene-Maps')}): look up where a gene sits in the folded 3D genome: its neighbours, how risky a CRISPR edit would be, and how druggable it looks.
+- [gene.engine](${SITE}/${BLOG}/announcing-g-engine/) (preview, no code released yet): put a question to your own sequenced genome, in your own words, on the machine that holds the reads. It computes every answer from the aligned reads rather than a variant list, and no sequence leaves the device.
 
 ## ArtGene Archive
 
