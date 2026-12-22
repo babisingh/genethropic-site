@@ -62,7 +62,9 @@ function readPost(file) {
     if (!dated) throw new Error(`${POSTS}/${file}: start the file name with a date, like 2026-11-26-my-title.html`);
     const t = raw.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
     const title = (t && t[1].trim()) || dated[2].replace(/-/g, ' ');
-    return { slug, date: dated[1], title, summary: '', artifact: raw };
+    // The entry can name its own menu tag: <meta name="label" content="new tool">.
+    const l = raw.match(/<meta\s+name=["']label["']\s+content=["']([^"']*)["']/i);
+    return { slug, date: dated[1], title, summary: '', label: (l && l[1].trim()) || '', artifact: raw };
   }
   const m = raw.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/);
   const meta = {};
